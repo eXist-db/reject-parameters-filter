@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.exist-db</groupId>
+    <artifactId>reject-parameters-filter</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>eXist-db REST parameter filter</name>
+    <description>A zero-dependency servlet filter that rejects the eXist-db REST
+        parameters (_query, _xpath, _xsl, _source) on the paths of an application,
+        for installations that cannot upgrade to eXist-db 6.4.2 yet.</description>
+    <url>https://github.com/eXist-db/reject-parameters-filter</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>GNU Lesser General Public License, version 2.1</name>
+            <url>https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <organization>
+        <name>eXist Solutions GmbH</name>
+        <url>https://www.existsolutions.com</url>
+    </organization>
+
+    <developers>
+        <developer>
+            <id>line-o</id>
+            <name>Juri Leino</name>
+            <organization>eXist Solutions GmbH</organization>
+            <organizationUrl>https://www.existsolutions.com</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/eXist-db/reject-parameters-filter.git</connection>
+        <developerConnection>scm:git:git@github.com:eXist-db/reject-parameters-filter.git</developerConnection>
+        <url>https://github.com/eXist-db/reject-parameters-filter</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Target Java 8 bytecode (class file version 52.0): the filter must run on
+             the Jetty of eXist-db 4.x, 5.x and 6.x. Build with a Java 8 JDK so
+             source/target 1.8 produce a genuinely 8-compatible class. -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>3.1.0</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          Publishing profile:  mvn -Prelease deploy
+          Needs a GPG signing key and a Sonatype Central user token (server id
+          "central") in ~/.m2/settings.xml.
+          VERIFY BEFORE FIRST RELEASE: Sonatype retired OSSRH (oss.sonatype.org)
+          in 2025; confirm the current central-publishing-maven-plugin version and
+          flow against https://central.sonatype.org/ .
+        -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.3.1</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals><goal>jar-no-fork</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.6.3</version>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals><goal>jar</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals><goal>sign</goal></goals>
+                                <configuration>
+                                    <!-- the eXist-db release key, as in the eXist-db build;
+                                         both values come from settings.xml -->
+                                    <keyname>${existdb.release.key}</keyname>
+                                    <passphrase>${existdb.release.key.passphrase}</passphrase>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <!-- keep false for the first release: review in the
+                                 Central Portal, then release by hand -->
+                            <autoPublish>false</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

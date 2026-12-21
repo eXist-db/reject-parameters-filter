@@ -1,0 +1,26 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+          cache: maven
+      - name: Build
+        run: mvn -B clean package
+      - name: Check the class is Java 8 bytecode (52.0)
+        run: |
+          javap -v -cp target/classes org.exist.rejectparameters.RejectParametersFilter \
+            | grep -q 'major version: 52' \
+            && echo "OK: class file version 52.0 (Java 8)"
